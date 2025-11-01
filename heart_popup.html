@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心形弹窗祝福</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000; /* 黑色背景，突出彩色弹窗 */
+        }
+        .popup {
+            position: absolute;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            color: white;
+            font-family: "微软雅黑", sans-serif;
+            font-weight: bold;
+            text-align: center;
+            opacity: 0.9;
+            transition: opacity 0.3s;
+        }
+        .popup:hover {
+            opacity: 1;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // 定义颜色和提示语
+        const colors = [
+            "#FF6B6B", "#4ECDC4", "#FFD166", "#06D6A0", "#118AB2",
+            "#073B4C", "#EF476F", "#7209B7", "#3A86FF", "#FB5607",
+            "#FF006E", "#8338EC", "#3A86FF", "#FFBE0B", "#FB5607",
+            "#FF006E", "#8338EC", "#3A86FF", "#FFBE0B", "#FB5607"
+        ];
+
+        const tips = [
+            "❤️ 我喜欢你 ❤️", "💕 我好想你 💕", "🌟 保持微笑 🌟", "😊 保持可爱呀 😊", 
+            "❄️ 天冷了，多穿点 ❄️", "🌙 不许熬夜 🌙", "✨ 每天都要元气满满 ✨", 
+            "🌜 别熬夜 🌛", "💖 放弃所有的不切实际 💖", "👫 期待下一次见面 👫",
+            "🍚 好好吃饭 🍚", "🍎 记得吃水果 🍎", "💌 I LOVE YOU 💌",
+            "💘 你是我的一切 💘", "💓 心心念念都是你 💓", "💞 想和你在一起 💞",
+            "💗 每一天都想你 💗", "💝 你是我最美的遇见 💝", "💕 我的心里只有你 💕",
+            "💖 爱你到永远 💖", "✨ 你是我生命中的光 ✨", "🌟 为你心动 🌟"
+        ];
+
+        // 获取屏幕尺寸
+        const screenW = window.innerWidth;
+        const screenH = window.innerHeight;
+
+        // 心形参数（与Python版保持一致）
+        const desiredPoints = 80;
+        const WINDOW_W = 150;
+        const WINDOW_H = 100;
+
+        // 生成心形坐标（复刻Python的数学逻辑）
+        function generateHeartPoints() {
+            const points = [];
+            const maxT = 2 * Math.PI; // 心形完整周期
+            const step = maxT / desiredPoints;
+            let t = 0;
+
+            for (let i = 0; i < desiredPoints; i++) {
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+
+                // 映射到屏幕并居中
+                const screenX = x * (screenW / 40) + screenW / 2 - WINDOW_W / 2;
+                const screenY = -y * (screenH / 30) + screenH / 2 - WINDOW_H / 2;
+
+                // 确保在屏幕内
+                const finalX = Math.max(0, Math.min(screenX, screenW - WINDOW_W));
+                const finalY = Math.max(0, Math.min(screenY, screenH - WINDOW_H));
+
+                points.push({ x: finalX, y: finalY });
+                t += step;
+            }
+            return points;
+        }
+
+        // 创建弹窗
+        function createPopups() {
+            const points = generateHeartPoints();
+            points.forEach((point, index) => {
+                setTimeout(() => {
+                    const popup = document.createElement('div');
+                    popup.className = 'popup';
+                    popup.style.left = `${point.x}px`;
+                    popup.style.top = `${point.y}px`;
+                    popup.style.width = `${WINDOW_W}px`;
+                    popup.style.height = `${WINDOW_H}px`;
+                    popup.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    popup.innerHTML = `<div style="font-size: 14px; margin-top: 30px;">${tips[Math.floor(Math.random() * tips.length)]}</div>`;
+                    
+                    // 点击关闭
+                    popup.addEventListener('click', () => {
+                        popup.remove();
+                    });
+
+                    document.body.appendChild(popup);
+                }, index * 100); // 间隔创建，模拟动态效果
+            });
+        }
+
+        // 页面加载后执行
+        window.onload = createPopups;
+    </script>
+</body>
+</html>
